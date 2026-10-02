@@ -63,8 +63,9 @@ void returnToEcruteak(){
       String tileNumString = message.substring(sepIndex + 1);
       int currTile = tileNumString.toInt();
 
+      Serial.println("RESTART_INTERRUPT");
+
       if (currTile == -1){
-        Serial.println("LOST_RECOVERY_TRIGGERED");
         return_from_lost();
         break;
       }
@@ -125,4 +126,25 @@ bool roamer_detection(bool &shinyFound, bool& enteiSeen, bool& raikouSeen) {
     }
   }
   return decisionReceived;
+}
+
+void CheckReset(){
+  Serial.println("CHECK_RESET");
+  unsigned long waitStart = millis();
+
+  while (millis() - waitStart < 4000) {
+    if (Serial.available()) {
+      String msg = Serial.readStringUntil('\n');
+      msg.trim();
+      msg.toUpperCase();
+
+      if (msg == "KOED"){
+        break;
+      }
+      else if (msg == "NOT_KOED"){
+        pressResetDS(200);
+        break;
+      }
+    }
+  }
 }

@@ -316,4 +316,19 @@ bool FindTileWithPadding(int distance, int padding, int& outTile) {
     return found;
 }
 
+bool VerifyReset(cv::Mat img){
+    cv::Rect roiDimensions(10, 375, 10, 10);
+    cv::Mat roi = img(roiDimensions);
+
+    cv::Scalar meanColor = cv::mean(roi);
+    cv::Vec3i roiAvg(
+        static_cast<int>(meanColor[0]),
+        static_cast<int>(meanColor[1]),
+        static_cast<int>(meanColor[2])
+    );
+
+    return (roiAvg[0] == 0 || roiAvg[1] == 0 || roiAvg[2] == 0) ||
+            (roiAvg[0] == 255 || roiAvg[1] == 255 || roiAvg[2] == 255);
+}
+
 }

@@ -32,6 +32,7 @@ void loop() {
   bool enteiSeen = false;
   bool repelEdgeCase = false;
 
+
   Serial.println("\nNEW ENCOUNTER-------");
   roamer_setup_sequence();
 
@@ -56,7 +57,6 @@ void loop() {
         delay(600);
         use_repel_hgss();
         returnToEcruteak();
-        Serial.println("RESTART_INTERRUPT");
         delay(300);
       }
       else if (message == "ENCOUNTER"){
@@ -82,13 +82,15 @@ void loop() {
         if (!decisionReceived) {
           // Detection never resolved
           Serial.println("END_INTERRUPT");
-          pressResetDS(100);
+          pressResetDS(300);
+          pressResetDS(300);
           break;
         }
 
         if (enteiSeen && raikouSeen){
           Serial.println("END_INTERRUPT");
-          pressResetDS(100);
+          pressResetDS(300);
+          pressResetDS(300);
           break;
         }
 
@@ -102,7 +104,6 @@ void loop() {
         // right away. I'll probably have to put this block above the repel detection one so that it'll notice
         // should I make it just if and not else if to avoid this issue?
         returnToEcruteak();
-        Serial.println("RESTART_INTERRUPT");
       }
       
     }

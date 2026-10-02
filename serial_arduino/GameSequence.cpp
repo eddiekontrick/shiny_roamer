@@ -218,8 +218,8 @@ void knock_out_entei() {
 
 void return_from_lost() {
     mount_bike();
-    delay(300); pressDown(2740);
-    delay(500); pressY(125);
+    delay(300); pressDown(2500);
+    delay(500); pressY(125); Serial.println("Get off bike");
     delay(300); pressUp(2240);
     delay(300); pressDown(62);
 }

@@ -3,9 +3,12 @@
 #include <../WindowHandler/WindowHandler.h>
 #include <../SerialHandler/SerialHandler.h>
 #include <../Detection/Detection.h>
+#include "clip_capture.h"
+#include <filesystem>
 
 int main(){
     // HANDLE WINDOW FUNCTIONALITY
+    std::cout << "Working directory: " << std::filesystem::current_path() << std::endl;
     HWND hwnd = nullptr;
     EnumWindows(WindowHandler::EnumWindowsProc, reinterpret_cast<LPARAM>(&hwnd));
 
@@ -26,6 +29,13 @@ int main(){
     if (serialConnected){
         PurgeComm(serialHandle, PURGE_RXCLEAR | PURGE_TXCLEAR);
     }
+
+    ClipCapture::StartCaptureThread(hwnd);
+    struct CaptureThreadCleanup {
+        ~CaptureThreadCleanup() {
+            ClipCapture::StopCaptureThread();
+        }
+    } captureThreadCleanup;
 
     bool interrupt = false;
 
@@ -127,6 +137,7 @@ int main(){
                                 }
                             }
 
+                            ClipCapture::UpdateCaptureWindow(hwnd);
                             std::cout << "Window reacquired." << std::endl;
                         }
 
@@ -154,6 +165,8 @@ int main(){
 
                     if (shinyFound) {
                         std::cout << "SHINY FOUND! Stopping." << std::endl;
+                        std::filesystem::create_directories("shiny_clips");
+                        ClipCapture::CaptureLastNSeconds("shiny_clips/SHINY_FOUND.mp4");
                         return 0;
                     }
 

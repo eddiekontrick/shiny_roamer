@@ -56,6 +56,7 @@ void pressReset(unsigned int duration) {
 }
 
 void pressResetDS(unsigned int duration) {
+    Serial.println("Reset pressed");
     digitalWrite(buttonRBPin, LOW);
     digitalWrite(buttonLBPin, LOW);
     digitalWrite(buttonStartPin, LOW);
