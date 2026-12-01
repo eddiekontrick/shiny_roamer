@@ -16,7 +16,9 @@ void diamond_title_sequence();
 void enter_cavern();
 
 void hgss_title_sequence();
-void mount_bike();
+extern bool isOnBike;
+void toggle_bike(unsigned int duration = 200);
+void confirm_and_fix_bike_state();
 void roamer_cutscene();
 void use_escape_rope();
 void bike_to_route();

@@ -45,6 +45,6 @@ std::string getReturnToEcruteakMessage(cv::Mat img);
 ROAMER identifyRoamer(cv::Mat img);
 bool DetectShinyRoamer(ROAMER roamer, cv::Mat img);
 bool FindTileWithPadding(int distance, int padding, int& outTile);
-bool VerifyReset(cv::Mat img);
+bool CheckIsOffBike(cv::Mat img);
 
 }

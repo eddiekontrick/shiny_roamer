@@ -30,7 +30,6 @@ void loop() {
   int repelCount = 0;
   bool raikouSeen = false;
   bool enteiSeen = false;
-  bool repelEdgeCase = false;
 
 
   Serial.println("\nNEW ENCOUNTER-------");
@@ -56,6 +55,7 @@ void loop() {
         pressB(100);
         delay(600);
         use_repel_hgss();
+        confirm_and_fix_bike_state();
         returnToEcruteak();
         delay(300);
       }
@@ -98,11 +98,7 @@ void loop() {
         knock_out_entei();
 
         delay(5000);
-
-        // Note, a repel could run out on the way back to ecruteak. I think this should be okay
-        // because the program goes right back into interrupt mode anyways, so it'll notice it
-        // right away. I'll probably have to put this block above the repel detection one so that it'll notice
-        // should I make it just if and not else if to avoid this issue?
+        confirm_and_fix_bike_state();
         returnToEcruteak();
       }
       

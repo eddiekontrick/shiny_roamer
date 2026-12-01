@@ -316,9 +316,13 @@ bool FindTileWithPadding(int distance, int padding, int& outTile) {
     return found;
 }
 
-bool VerifyReset(cv::Mat img){
-    cv::Rect roiDimensions(10, 375, 10, 10);
+// returns true if is off bike
+// false if not
+bool CheckIsOffBike(cv::Mat img){
+    cv::Rect roiDimensions(190, 310, 10, 10);
     cv::Mat roi = img(roiDimensions);
+    cv::Vec3i isOffBikeColor(16, 105, 186);
+    const int tolerance = 10;
 
     cv::Scalar meanColor = cv::mean(roi);
     cv::Vec3i roiAvg(
@@ -327,8 +331,13 @@ bool VerifyReset(cv::Mat img){
         static_cast<int>(meanColor[2])
     );
 
-    return (roiAvg[0] == 0 || roiAvg[1] == 0 || roiAvg[2] == 0) ||
-            (roiAvg[0] == 255 || roiAvg[1] == 255 || roiAvg[2] == 255);
+    cv::Vec3i diff(
+        std::abs(roiAvg[0] - isOffBikeColor[0]),
+        std::abs(roiAvg[1] - isOffBikeColor[1]),
+        std::abs(roiAvg[2] - isOffBikeColor[2])
+    );
+
+    return diff[0] <= tolerance && diff[1] <= tolerance && diff[2] <= tolerance;
 }
 
 }

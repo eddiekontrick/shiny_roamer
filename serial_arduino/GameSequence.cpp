@@ -125,8 +125,38 @@ void enter_cavern() {
     delay(0); pressUp(759);
 }
 
-void mount_bike(){
-    pressY(200);
+// toggle_bike no longer needs to track anything
+void toggle_bike(unsigned int duration = 200){
+    pressY(duration);
+}
+
+void confirm_and_fix_bike_state() {
+    pressStart(150);
+    delay(500);
+    Serial.println("BIKE_CHECK_READY");
+
+    unsigned long waitStart = millis();
+    bool responded = false;
+    while (millis() - waitStart < 2000) {
+        if (Serial.available()) {
+            String msg = Serial.readStringUntil('\n');
+            msg.trim(); msg.toUpperCase();
+            if (msg == "DISMOUNT_NEEDED") {
+                pressStart(150); delay(300);
+                toggle_bike(200);
+                responded = true;
+                break;
+            }
+            if (msg == "BIKE_OK") {
+                responded = true;
+                break;
+            }
+        }
+    }
+    if (!responded) {
+        Serial.println("Warning: no bike-check response, closing menu blind");
+    }
+    pressStart(150); delay(300);
 }
 
 void route_reset_walk(){
@@ -162,12 +192,12 @@ void use_escape_rope() {
 }
 
 void bike_to_route() {
-    mount_bike(); Serial.print("Mount bike");
+    toggle_bike(); Serial.print("Mount bike");
     delay(200); pressDown(700);
     delay(0); pressRight(980);
     delay(0); pressDown(2160);
     delay(1000);
-    mount_bike();
+    toggle_bike();
     delay(300);
     use_repel_hgss();
     delay(300);
@@ -217,9 +247,9 @@ void knock_out_entei() {
 }
 
 void return_from_lost() {
-    mount_bike();
+    toggle_bike();
     delay(300); pressDown(2500);
-    delay(500); pressY(125); Serial.println("Get off bike");
+    delay(500); toggle_bike(125); Serial.println("Get off bike");
     delay(300); pressUp(2240);
     delay(300); pressDown(62);
 }

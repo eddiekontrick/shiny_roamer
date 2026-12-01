@@ -67,6 +67,7 @@ void returnToEcruteak(){
 
       if (currTile == -1){
         return_from_lost();
+        // confirm_and_fix_bike_state();
         break;
       }
 
@@ -126,25 +127,4 @@ bool roamer_detection(bool &shinyFound, bool& enteiSeen, bool& raikouSeen) {
     }
   }
   return decisionReceived;
-}
-
-void CheckReset(){
-  Serial.println("CHECK_RESET");
-  unsigned long waitStart = millis();
-
-  while (millis() - waitStart < 4000) {
-    if (Serial.available()) {
-      String msg = Serial.readStringUntil('\n');
-      msg.trim();
-      msg.toUpperCase();
-
-      if (msg == "KOED"){
-        break;
-      }
-      else if (msg == "NOT_KOED"){
-        pressResetDS(200);
-        break;
-      }
-    }
-  }
 }

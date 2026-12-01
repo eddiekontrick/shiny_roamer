@@ -6,6 +6,53 @@
 #include "clip_capture.h"
 #include <filesystem>
 
+namespace {
+
+void HandleBikeCheck(const cv::Mat& img, HANDLE serialHandle) {
+    const bool offBike = Detection::CheckIsOffBike(img);
+    const std::string reply = offBike ? "BIKE_OK\n" : "DISMOUNT_NEEDED\n";
+    DWORD written = 0;
+    if (!WriteFile(serialHandle, reply.c_str(),
+                   static_cast<DWORD>(reply.size()), &written, nullptr) ||
+        written != static_cast<DWORD>(reply.size())) {
+        std::cerr << "Failed to send bike-check response." << std::endl;
+    }
+    std::cout << "Bike check: "
+              << (offBike ? "off bike, OK" : "on bike, dismount sent")
+              << std::endl;
+}
+
+bool WaitForNextInterrupt(HWND& hwnd, bool serialConnected, HANDLE serialHandle) {
+    while (true) {
+        if (!IsWindow(hwnd)) {
+            std::cerr << "Window " << WindowHandler::kWindowName
+                      << " lost while waiting for the next interrupt." << std::endl;
+            hwnd = nullptr;
+            while (!hwnd) {
+                EnumWindows(WindowHandler::EnumWindowsProc,
+                            reinterpret_cast<LPARAM>(&hwnd));
+                if (!hwnd && cv::waitKey(500) == 'q') {
+                    return false;
+                }
+            }
+            ClipCapture::UpdateCaptureWindow(hwnd);
+        }
+
+        const std::string line =
+            SerialHandler::ReadCleanLine(serialConnected, serialHandle);
+
+        if (line == "INTERRUPT") {
+            return true;
+        }
+
+        if (cv::waitKey(1) == 'q') {
+            return false;
+        }
+    }
+}
+
+}
+
 int main(){
     // HANDLE WINDOW FUNCTIONALITY
     std::cout << "Working directory: " << std::filesystem::current_path() << std::endl;
@@ -40,10 +87,14 @@ int main(){
     bool interrupt = false;
 
     while (true){
-        WindowHandler::GetWindow(hwnd, img);
+        if (!WindowHandler::GetWindow(hwnd, img) || img.empty()) {
+            if (cv::waitKey(1) == 'q') break;
+            continue;
+        }
 
-        // GET THE COMMAND FIRST
-        if (SerialHandler::MatchCommand("INTERRUPT", serialConnected, serialHandle)){
+        std::string line = SerialHandler::ReadCleanLine(serialConnected, serialHandle);
+
+        if (line == "INTERRUPT"){
             interrupt = true;
         }
 
@@ -60,8 +111,15 @@ int main(){
 
                     bool resetSignalled = false;
                     while (true){
+                        if (!WindowHandler::GetWindow(hwnd, img) || img.empty()) {
+                            if (cv::waitKey(1) == 'q') break;
+                            continue;
+                        }
                         std::string line = SerialHandler::ReadCleanLine(serialConnected, serialHandle);
 
+                        if (line == "BIKE_CHECK_READY") {
+                            HandleBikeCheck(img, serialHandle);
+                        }
                         if (line == "GET_DIST") {
                             std::string directions = Detection::getReturnToEcruteakMessage(img);
                             DWORD written2 = 0;
@@ -77,8 +135,10 @@ int main(){
                     }
 
                     if (resetSignalled) {
-                        std::cout << "All repels used, standing by" << std::endl;
-                        interrupt = false;
+                        std::cout << "Reset requested; waiting for the next interrupt."
+                                  << std::endl;
+                        interrupt = WaitForNextInterrupt(
+                            hwnd, serialConnected, serialHandle);
                         continue;
                     }
 
@@ -141,8 +201,15 @@ int main(){
                             std::cout << "Window reacquired." << std::endl;
                         }
 
-                        WindowHandler::GetWindow(hwnd, img);
+                        if (!WindowHandler::GetWindow(hwnd, img) || img.empty()) {
+                            if (cv::waitKey(1) == 'q') break;
+                            continue;
+                        }
                         std::string line = SerialHandler::ReadCleanLine(serialConnected, serialHandle);
+
+                        if (line == "BIKE_CHECK_READY") {
+                            HandleBikeCheck(img, serialHandle);
+                        }
 
                         if (line == "GET_DIST") {
                             std::string directions = Detection::getReturnToEcruteakMessage(img);
@@ -171,7 +238,8 @@ int main(){
                     }
 
                     if (resetSignalled) {
-                        interrupt = false;
+                        interrupt = WaitForNextInterrupt(
+                            hwnd, serialConnected, serialHandle);
                         continue;
                     }
 
