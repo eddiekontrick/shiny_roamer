@@ -176,7 +176,7 @@ Demonstration video coming soon! Will show:
 
 This clip shows the automation detecting a shiny roaming Entei!
 
-![Shiny Entei detection demonstration](assets/SHINY_FOUND_ENTEI.gif)
+<img src="assets/SHINY_FOUND_ENTEI.gif" width="500">
 
 ## Building and Running
 
