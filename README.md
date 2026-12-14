@@ -175,8 +175,8 @@ Demonstration video coming soon! Will show:
 4. The PC identifying the Pokémon and returning its shiny-status decision.
 
 This is a clip of the bot finding and detecting a shiny roamer! Enjoy!
+https://github.com/user-attachments/assets/4e5cbf27-130f-4b42-beae-722ae1b029f4
 
-https://github.com/user-attachments/assets/c84ad58b-f664-4b4e-b6cd-94f11d25a20e
 ## Building and Running
 
 ### PC Application
