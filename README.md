@@ -174,8 +174,9 @@ Demonstration video coming soon! Will show:
 3. The Arduino executing the corresponding button sequence.
 4. The PC identifying the Pokémon and returning its shiny-status decision.
 
-This is a clip of the bot finding and detecting a shiny roamer! Enjoy!
-https://github.com/user-attachments/assets/4e5cbf27-130f-4b42-beae-722ae1b029f4
+This clip shows the automation detecting a shiny roaming Entei!
+
+![](https://github.com/user-attachments/assets/4e5cbf27-130f-4b42-beae-722ae1b029f4)
 
 ## Building and Running
 
